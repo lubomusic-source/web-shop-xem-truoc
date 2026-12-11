@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Đặt hàng – [TÊN SHOP]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="checkout">
+<div id="site-header"></div>
+
+<main class="wrap">
+  <nav class="crumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a><span>›</span><a href="gio-hang.html">Giỏ hàng</a><span>›</span><b>Đặt hàng</b></nav>
+  <div id="root"></div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+(function () {
+  var $ = Shop, root = document.getElementById('root');
+  var items = $.cartItems();
+  if (!items.length) {
+    root.innerHTML = '<div class="empty"><p style="font-size:16px;margin:0">Giỏ hàng đang trống, chưa thể đặt hàng.</p><a href="danh-muc.html" class="btn btn-red">Chọn sản phẩm</a></div>';
+    return;
+  }
+  var sub = 0;
+  var list = items.map(function (it) {
+    sub += $.final(it.p) * it.q;
+    return '<div class="sum-item"><div style="position:relative">' + $.pic(it.p) + '<span class="q">' + it.q + '</span></div><span class="n">' + $.esc(it.p.name) + '</span><b>' + $.money($.final(it.p) * it.q) + '</b></div>';
+  }).join('');
+
+  function f(id, label, req, type, full, ph) {
+    return '<div class="field' + (full ? ' full' : '') + '"><label for="' + id + '">' + label + (req ? ' <i>*</i>' : '') + '</label>' +
+      (type === 'textarea' ? '<textarea id="' + id + '" name="' + id + '" rows="3"' + (ph ? ' placeholder="' + ph + '"' : '') + '></textarea>'
+        : '<input id="' + id + '" name="' + id + '" type="' + (type || 'text') + '"' + (req ? ' required' : '') + (ph ? ' placeholder="' + ph + '"' : '') + '>') +
+      '<div class="err" id="' + id + '-err"></div></div>';
+  }
+
+  root.innerHTML = '<form class="two-col" id="order" novalidate>' +
+    '<div style="display:flex;flex-direction:column;gap:16px">' +
+      '<section class="card form"><h2>Thông tin nhận hàng</h2><div class="fields">' +
+        f('name', 'Họ và tên', true, 'text', false, 'Nguyễn Văn A') +
+        f('phone', 'Số điện thoại', true, 'tel', false, '09xx xxx xxx') +
+        f('email', 'Email (không bắt buộc)', false, 'email', true) +
+        f('city', 'Tỉnh / Thành phố', true, 'text', true) +
+        f('addr', 'Địa chỉ cụ thể', true, 'text', true, 'Số nhà, tên đường, phường/xã') +
+        f('note', 'Ghi chú đơn hàng', false, 'textarea', true, 'Ví dụ: giao giờ hành chính') +
+      '</div></section>' +
+      '<section class="card form"><h2>Phương thức thanh toán</h2>' +
+        '<label class="pay-opt"><input type="radio" name="pay" value="cod" checked>COD (thanh toán khi nhận hàng)<div class="more-info">Bạn trả tiền mặt cho nhân viên giao hàng khi nhận hàng.</div></label>' +
+        '<label class="pay-opt"><input type="radio" name="pay" value="bank">Chuyển khoản<div class="more-info">Chuyển khoản tới: ' + SHOP.bank + '<br>Nội dung chuyển khoản: mã đơn hàng (hiện sau khi đặt). Đơn được xác nhận khi shop nhận được tiền.</div></label>' +
+      '</section>' +
+    '</div>' +
+    '<aside class="card summary"><h2>Đơn hàng của bạn</h2>' + list +
+      '<div class="sum-line" style="border-top:1px solid var(--line);margin-top:8px;padding-top:12px"><span>Tạm tính</span><span>' + $.money(sub) + '</span></div>' +
+      '<div class="sum-line"><span>Phí giao hàng</span><span>' + SHOP.shipFee + '</span></div>' +
+      '<div class="sum-line total"><span>Tổng cộng</span><span>' + $.money(sub) + '</span></div>' +
+      '<button type="submit" class="btn btn-red btn-block" style="margin-top:12px">Đặt hàng</button>' +
+      '<p class="note center">Bản xem trước: đơn hàng chưa được gửi đi.</p></aside>' +
+  '</form>';
+
+  function check(id, ok, msg) {
+    var el = document.getElementById(id), box = el.parentNode;
+    box.classList.toggle('bad', !ok);
+    document.getElementById(id + '-err').textContent = ok ? '' : msg;
+    return ok;
+  }
+  document.getElementById('order').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    var ok = [
+      check('name', v('name').length >= 2, 'Vui lòng nhập họ tên'),
+      check('phone', /^(0|\+84)\d{9}$/.test(v('phone').replace(/[\s.]/g, '')), 'Số điện thoại chưa đúng (10 số, bắt đầu bằng 0)'),
+      check('email', !v('email') || /^\S+@\S+\.\S+$/.test(v('email')), 'Email chưa đúng'),
+      check('city', !!v('city'), 'Vui lòng nhập tỉnh / thành phố'),
+      check('addr', v('addr').length >= 5, 'Vui lòng nhập địa chỉ cụ thể')
+    ].every(Boolean);
+    if (!ok) { var bad = document.querySelector('.field.bad input'); if (bad) bad.focus(); return; }
+    var code = 'DH' + String(Date.now()).slice(-6);
+    var bank = document.querySelector('input[name=pay]:checked').value === 'bank';
+    $.setCart({});
+    root.innerHTML = '<div class="card done"><div class="ok">✓</div><h1>Đặt hàng thành công!</h1>' +
+      '<p>Mã đơn hàng: <b>' + code + '</b>. Shop sẽ gọi xác nhận qua số ' + $.esc(v('phone')) + '.</p>' +
+      (bank ? '<p>Vui lòng chuyển khoản tới: ' + SHOP.bank + '<br>Nội dung: <b>' + code + '</b></p>' : '') +
+      '<p class="note">Bản xem trước: đơn hàng chưa được gửi đi.</p>' +
+      '<a href="index.html" class="btn btn-red" style="margin-top:8px">Về trang chủ</a></div>';
+    window.scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>

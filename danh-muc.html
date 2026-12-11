@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Danh mục sản phẩm – [TÊN SHOP]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="shop">
+<div id="site-header"></div>
+
+<main class="wrap">
+  <nav class="crumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a><span>›</span><b id="crumb-now">Tất cả sản phẩm</b></nav>
+  <div class="shop">
+    <aside class="filter" aria-label="Danh mục">
+      <h3>Danh mục sản phẩm</h3>
+      <div id="filter"></div>
+    </aside>
+    <div>
+      <div class="chips" id="chips"></div>
+      <div class="shop-head">
+        <h1 id="title">Tất cả sản phẩm</h1>
+        <span class="count" id="count"></span>
+        <label for="sort" class="sr">Sắp xếp</label>
+        <select id="sort">
+          <option value="">Mặc định</option>
+          <option value="new">Hàng mới</option>
+          <option value="best">Bán chạy</option>
+          <option value="asc">Giá thấp → cao</option>
+          <option value="desc">Giá cao → thấp</option>
+        </select>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+(function () {
+  var $ = Shop;
+  var catSlug = $.param('cat'), q = ($.param('q') || '').trim(), sale = $.param('sale') === '1';
+  var sortSel = document.getElementById('sort');
+  sortSel.value = $.param('sort') || '';
+
+  function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd'); }
+
+  var c = catSlug && $.cat(catSlug);
+  var title = c ? c.name : q ? 'Kết quả tìm kiếm: “' + q + '”' : sale ? 'Sản phẩm đang giảm giá'
+    : sortSel.value === 'new' ? 'Hàng mới về' : sortSel.value === 'best' ? 'Bán chạy' : 'Tất cả sản phẩm';
+  document.getElementById('title').textContent = title;
+  document.getElementById('crumb-now').textContent = title;
+  document.title = title + ' – [TÊN SHOP]';
+
+  function link(slug, name, n, on) {
+    return '<a href="danh-muc.html' + (slug ? '?cat=' + slug : '') + '"' + (on ? ' class="on"' : '') + '>' + name + (n != null ? ' <small>' + n + '</small>' : '') + '</a>';
+  }
+  var all = link('', 'Tất cả', PRODUCTS.length, !c);
+  var links = CATS.map(function (x) {
+    var n = PRODUCTS.filter(function (p) { return p.cat === x.slug; }).length;
+    return link(x.slug, x.name, n, c && c.slug === x.slug);
+  });
+  document.getElementById('filter').innerHTML = all + links.join('');
+  document.getElementById('chips').innerHTML = link('', 'Tất cả', null, !c) + CATS.map(function (x) { return link(x.slug, x.name, null, c && c.slug === x.slug); }).join('');
+
+  function render() {
+    var a = PRODUCTS.filter(function (p) {
+      if (c && p.cat !== c.slug) return false;
+      if (sale && !p.sale) return false;
+      if (q && norm(p.name).indexOf(norm(q)) < 0) return false;
+      return true;
+    });
+    var s = sortSel.value;
+    if (s === 'new') a.sort(function (x, y) { return (y.isNew ? 1 : 0) - (x.isNew ? 1 : 0) || y.id - x.id; });
+    if (s === 'best') a.sort(function (x, y) { return y.sold - x.sold; });
+    if (s === 'asc') a.sort(function (x, y) { return $.final(x) - $.final(y); });
+    if (s === 'desc') a.sort(function (x, y) { return $.final(y) - $.final(x); });
+    document.getElementById('count').textContent = a.length + ' sản phẩm';
+    document.getElementById('grid').innerHTML = a.length ? a.map($.card).join('')
+      : '<div class="empty" style="grid-column:1/-1">Không tìm thấy sản phẩm phù hợp.<br><a href="danh-muc.html" class="btn btn-red">Xem tất cả sản phẩm</a></div>';
+  }
+  sortSel.addEventListener('change', render);
+  render();
+})();
+</script>
+</body>
+</html>

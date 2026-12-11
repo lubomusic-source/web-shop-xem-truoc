@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Giỏ hàng – [TÊN SHOP]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="cart">
+<div id="site-header"></div>
+
+<main class="wrap">
+  <nav class="crumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a><span>›</span><b>Giỏ hàng</b></nav>
+  <div id="cart-root"></div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+(function () {
+  var $ = Shop, root = document.getElementById('cart-root');
+
+  function render() {
+    var items = $.cartItems();
+    if (!items.length) {
+      root.innerHTML = '<div class="empty"><p style="font-size:16px;margin:0">Giỏ hàng của bạn đang trống.</p><a href="danh-muc.html" class="btn btn-red">Tiếp tục mua sắm</a></div>';
+      return;
+    }
+    var sub = 0;
+    var rows = items.map(function (it) {
+      var line = $.final(it.p) * it.q; sub += line;
+      return '<div class="cart-row">' + $.pic(it.p) +
+        '<div class="nm"><a class="name" href="san-pham.html?id=' + it.p.id + '">' + $.esc(it.p.name) + '</a><div class="unit">' + $.money($.final(it.p)) + (it.p.sale ? ' <s>' + $.money(it.p.price) + '</s>' : '') + '</div></div>' +
+        '<div class="qty"><button type="button" data-d="-1" data-id="' + it.p.id + '" aria-label="Giảm">−</button><input type="number" min="1" value="' + it.q + '" data-id="' + it.p.id + '" aria-label="Số lượng"><button type="button" data-d="1" data-id="' + it.p.id + '" aria-label="Tăng">+</button></div>' +
+        '<div class="line">' + $.money(line) + '</div>' +
+        '<button type="button" class="del" data-del="' + it.p.id + '" aria-label="Xóa sản phẩm">×</button></div>';
+    }).join('');
+    root.innerHTML = '<div class="two-col">' +
+      '<section class="card"><div class="sec-head" style="margin-bottom:4px"><h2 style="font-size:18px">Giỏ hàng (' + items.length + ' sản phẩm)</h2><a href="danh-muc.html" class="more">Tiếp tục mua sắm ›</a></div>' + rows + '</section>' +
+      '<aside class="card summary"><h2>Tóm tắt đơn hàng</h2>' +
+        '<div class="sum-line"><span>Tạm tính</span><span>' + $.money(sub) + '</span></div>' +
+        '<div class="sum-line"><span>Phí giao hàng</span><span>' + SHOP.shipFee + '</span></div>' +
+        '<div class="sum-line total"><span>Tổng cộng</span><span>' + $.money(sub) + '</span></div>' +
+        '<p class="note">Miễn phí giao hàng cho đơn từ ' + SHOP.freeShipFrom + '</p>' +
+        '<a href="thanh-toan.html" class="btn btn-red btn-block">Tiến hành đặt hàng</a></aside></div>';
+  }
+
+  function setQ(id, q) { var c = $.getCart(); if (q < 1) delete c[id]; else c[id] = q; $.setCart(c); render(); }
+  root.addEventListener('click', function (e) {
+    var d = e.target.closest('[data-d]');
+    if (d) { var id = d.getAttribute('data-id'); setQ(id, ($.getCart()[id] || 0) + +d.getAttribute('data-d')); return; }
+    var x = e.target.closest('[data-del]');
+    if (x) { setQ(x.getAttribute('data-del'), 0); $.toast('Đã xóa sản phẩm khỏi giỏ'); }
+  });
+  root.addEventListener('change', function (e) {
+    if (e.target.matches('input[data-id]')) setQ(e.target.getAttribute('data-id'), Math.max(1, parseInt(e.target.value, 10) || 1));
+  });
+  render();
+})();
+</script>
+</body>
+</html>

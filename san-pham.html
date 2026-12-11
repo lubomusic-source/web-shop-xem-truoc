@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Chi tiết sản phẩm – [TÊN SHOP]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="product">
+<div id="site-header"></div>
+
+<main class="wrap" id="main"></main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+(function () {
+  var $ = Shop;
+  var p = $.byId($.param('id')) || PRODUCTS[0];
+  var c = $.cat(p.cat);
+  document.title = p.name + ' – [TÊN SHOP]';
+
+  /* Ảnh chính + album (3–6 ảnh, 1000 × 1000) */
+  var shots = [0, 1, 2, 3, 4];
+  function big(i) { return $.pic(p, { shift: i, badge: i === 0, label: i === 0 ? 'Ảnh sản phẩm chính<br>1000 × 1000' : 'Ảnh album ' + i + '<br>1000 × 1000' }); }
+
+  var related = PRODUCTS.filter(function (x) { return x.cat === p.cat && x.id !== p.id; })
+    .concat(PRODUCTS.filter(function (x) { return x.cat !== p.cat; })).slice(0, 5);
+
+  document.getElementById('main').innerHTML =
+    '<nav class="crumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a><span>›</span><a href="danh-muc.html?cat=' + c.slug + '">' + c.name + '</a><span>›</span><b>' + $.esc(p.name) + '</b></nav>' +
+    '<div class="pd">' +
+      '<div class="gallery"><div class="main" id="big">' + big(0) + '</div>' +
+      '<div class="thumbs" id="thumbs">' + shots.map(function (i) {
+        return '<button type="button" data-shot="' + i + '" class="' + (i === 0 ? 'on' : '') + '" aria-label="Xem ảnh ' + (i + 1) + '">' + $.pic(p, { shift: i }) + '</button>';
+      }).join('') + '</div></div>' +
+      '<div class="info">' +
+        '<h1>' + $.esc(p.name) + '</h1>' +
+        '<div class="meta">★ ' + p.rating + ' · Đã bán ' + p.sold + ' · Danh mục: <a href="danh-muc.html?cat=' + c.slug + '">' + c.name + '</a></div>' +
+        '<div class="price-box"><span class="price">' + $.money($.final(p)) + '</span>' +
+          (p.sale ? '<s>' + $.money(p.price) + '</s><span class="pct">-' + $.off(p) + '%</span>' : '') + '</div>' +
+        '<p style="margin:0;color:#3F3F46">[MÔ TẢ NGẮN SẢN PHẨM]</p>' +
+        '<div class="opt"><span>Số lượng</span><div class="qty"><button type="button" data-q="-1" aria-label="Giảm">−</button><input id="qty" type="number" min="1" value="1" aria-label="Số lượng"><button type="button" data-q="1" aria-label="Tăng">+</button></div></div>' +
+        '<div class="buy-row"><button type="button" class="btn btn-line" id="add">Thêm vào giỏ</button><button type="button" class="btn btn-red" id="buy">Mua ngay</button></div>' +
+        '<div class="promise"><div><strong>Freeship toàn quốc</strong>Cho đơn hàng đủ điều kiện</div><div><strong>Đổi trả 7 ngày</strong>Hoàn tiền nếu lỗi do shop</div>' +
+        '<div><strong>COD (thanh toán khi nhận hàng)</strong>Kiểm tra hàng rồi trả tiền</div><div><strong>Chuyển khoản</strong>Xác nhận đơn nhanh</div></div>' +
+      '</div>' +
+    '</div>' +
+    '<section class="card desc"><h2>Mô tả sản phẩm</h2>' +
+      '<p>[MÔ TẢ CHI TIẾT SẢN PHẨM – khách nhập khi đăng sản phẩm]</p>' +
+      '<table class="spec"><tr><td>Thương hiệu</td><td>[THƯƠNG HIỆU]</td></tr><tr><td>Xuất xứ</td><td>[XUẤT XỨ]</td></tr><tr><td>Chất liệu / Thành phần</td><td>[CHẤT LIỆU]</td></tr><tr><td>Bảo quản</td><td>[HƯỚNG DẪN BẢO QUẢN]</td></tr></table>' +
+    '</section>' +
+    '<section><div class="sec-head"><h2>Sản phẩm liên quan</h2><a href="danh-muc.html?cat=' + c.slug + '" class="more">Xem thêm ›</a></div>' +
+      '<div class="grid">' + related.map($.card).join('') + '</div></section>';
+
+  var qty = document.getElementById('qty');
+  function getQ() { var n = parseInt(qty.value, 10); return n > 0 ? n : 1; }
+  document.querySelector('.qty').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-q]'); if (!b) return;
+    qty.value = Math.max(1, getQ() + +b.getAttribute('data-q'));
+  });
+  document.getElementById('add').addEventListener('click', function () { $.addCart(p.id, getQ()); });
+  document.getElementById('buy').addEventListener('click', function () { $.addCart(p.id, getQ()); location.href = 'gio-hang.html'; });
+  document.getElementById('thumbs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-shot]'); if (!b) return;
+    var i = +b.getAttribute('data-shot');
+    document.getElementById('big').innerHTML = big(i);
+    this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+  });
+})();
+</script>
+</body>
+</html>
